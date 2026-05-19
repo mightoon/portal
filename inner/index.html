@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天奥智能</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --accent: #76B900;
+            --accent-dark: #5a8f00;
+            --bg-primary: #000000;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --bg-card-hover: #222222;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #777777;
+            --border-color: #2a2a2a;
+            --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 48px;
+            background: #ffffff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+        }
+
+        .navbar.scrolled {
+            background: #ffffff;
+            box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 22px;
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            color: #1a1a1a;
+        }
+
+        .nav-logo .cetc-logo {
+            height: 36px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: color var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width var(--transition);
+        }
+
+        .nav-links a:hover { color: var(--text-primary); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .nav-login {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 17px;
+            font-weight: 300;
+            color: #1a1a1a;
+            cursor: pointer;
+            transition: color var(--transition);
+        }
+
+        .nav-login:hover { color: #508cff; }
+
+        .nav-login svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ===== Hero Banner ===== */
+        .hero-banner {
+            position: relative;
+            width: 100%;
+            min-height: 57vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 64px;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: url('banner_background.jpg') center center / cover no-repeat;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(0, 0, 0, 0.05) 0%,
+                rgba(0, 0, 0, 0.0) 40%,
+                rgba(0, 0, 0, 0.3) 80%,
+                rgba(0, 0, 0, 0.6) 100%
+            );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            max-width: 900px;
+            padding: 0 40px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            background: rgba(80, 140, 255, 0.15);
+            border: 1px solid rgba(80, 140, 255, 0.3);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #508cff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 28px;
+        }
+
+        .hero-tag .dot {
+            width: 6px;
+            height: 6px;
+            background: #508cff;
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.5); }
+        }
+
+        .hero-title {
+            font-size: clamp(30px, 4.5vw, 52px);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            background: linear-gradient(180deg, #ffffff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(18px, 2.4vw, 24px);
+            color: var(--text-secondary);
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 640px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: var(--accent);
+            color: #000;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition);
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary:hover {
+            background: #8ed600;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(118, 185, 0, 0.3);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+        }
+
+        /* ===== Section Common ===== */
+        .section {
+            padding: 80px 48px;
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .section-wrapper {
+            background: #ffffff;
+        }
+
+        .section-wrapper .section + .section {
+            padding-top: 40px;
+        }
+
+        /* ===== App Section Layout (NVIDIA-style) ===== */
+        .app-section {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 60px;
+            align-items: start;
+            position: relative;
+        }
+
+        .section-left {
+            position: sticky;
+            top: 100px;
+            align-self: start;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 18px;
+            font-weight: 400;
+            color: #508cff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 40px;
+            font-weight: 400;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .section-desc {
+            font-size: 16px;
+            color: #555555;
+            line-height: 1.7;
+            margin-bottom: 28px;
+            max-width: 340px;
+        }
+
+        /* ===== App Cards Row (Right Side) ===== */
+        .cards-row-wrapper {
+            position: relative;
+        }
+
+        .cards-scroll {
+            display: flex;
+            gap: 20px;
+            overflow-x: hidden;
+            padding: 16px;
+            margin: -16px;
+        }
+
+        /* Scroll nav buttons */
+        .scroll-nav {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .scroll-nav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid #d0d0d0;
+            background: #ffffff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition);
+            color: #555;
+        }
+
+        .scroll-nav-btn:hover {
+            border-color: #508cff;
+            color: #508cff;
+            box-shadow: 0 2px 8px rgba(80, 140, 255, 0.15);
+        }
+
+        .scroll-nav-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Custom full-width scrollbar */
+        .custom-scrollbar {
+            grid-column: 1 / -1;
+            width: 100%;
+            height: 4px;
+            background: #d0d0d0;
+            border-radius: 2px;
+            margin-top: 20px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .custom-scrollbar-thumb {
+            height: 100%;
+            background: #508cff;
+            border-radius: 2px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: background 0.2s;
+        }
+
+        .custom-scrollbar-thumb:hover {
+            background: #3a70d0;
+        }
+
+        .app-card {
+            min-width: calc((100% - 40px) / 2.5);
+            max-width: calc((100% - 40px) / 2.5);
+            flex-shrink: 0;
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 0;
+            overflow: hidden;
+            cursor: pointer;
+            transition: box-shadow var(--transition), border-color var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-card:hover {
+            border-color: rgba(80, 140, 255, 0.4);
+            box-shadow: 0 0 50px 0 rgba(0, 0, 0, 0.18), 0 0 96px 0 rgba(80, 140, 255, 0.08);
+        }
+
+        .app-card-visual {
+            width: 100%;
+            height: 220px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .app-card-visual .card-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            position: relative;
+            z-index: 2;
+            transition: transform var(--transition);
+        }
+
+        .app-card:hover .card-icon-wrapper {
+            transform: scale(1.1);
+        }
+
+        .app-card-body {
+            padding: 28px 24px 34px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-card-tag {
+            font-size: 13px;
+            font-weight: 700;
+            color: #508cff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .app-card-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            color: #1a1a1a;
+            transition: color var(--transition);
+        }
+
+        .app-card:hover .app-card-title {
+            color: #508cff;
+        }
+
+        .app-card-desc {
+            font-size: 13px;
+            color: #666666;
+            line-height: 1.6;
+            flex: 1;
+        }
+
+        .app-card-footer {
+            padding: 0 24px 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #508cff;
+            opacity: 0;
+            transform: translateX(-8px);
+            transition: all var(--transition);
+        }
+
+        .app-card:hover .app-card-footer {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .app-card-footer .arrow {
+            transition: transform var(--transition);
+        }
+
+        .app-card:hover .app-card-footer .arrow {
+            transform: translateX(4px);
+        }
+
+        /* ===== Visual Backgrounds for Cards ===== */
+        .visual-datacenter {
+            background: linear-gradient(135deg, #0d1a0a 0%, #0a1a1a 50%, #1a0d0a 100%);
+        }
+
+        .visual-datacenter::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(80, 140, 255, 0.12), transparent 70%);
+            top: -40px;
+            right: -40px;
+        }
+
+        .visual-article {
+            background: linear-gradient(135deg, #0a0d1a 0%, #0a1a1a 50%, #0d1a0a 100%);
+        }
+
+        .visual-article::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(80, 140, 255, 0.12), transparent 70%);
+            top: -40px;
+            right: -40px;
+        }
+
+        .visual-competition {
+            background: linear-gradient(135deg, #1a0a1a 0%, #0a1a1a 50%, #0a0d1a 100%);
+        }
+
+        .visual-competition::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(180, 120, 255, 0.12), transparent 70%);
+            top: -40px;
+            right: -40px;
+        }
+
+        .icon-green {
+            background: linear-gradient(135deg, #508cff, #2860d0);
+            box-shadow: 0 6px 20px rgba(80, 140, 255, 0.25);
+        }
+
+        .icon-blue {
+            background: linear-gradient(135deg, #508cff, #2860d0);
+            box-shadow: 0 6px 20px rgba(80, 140, 255, 0.25);
+        }
+
+        .icon-purple {
+            background: linear-gradient(135deg, #b478ff, #7c3aed);
+            box-shadow: 0 6px 20px rgba(180, 120, 255, 0.25);
+        }
+
+        .icon-orange {
+            background: linear-gradient(135deg, #ff8c50, #d06028);
+            box-shadow: 0 6px 20px rgba(255, 140, 80, 0.25);
+        }
+
+        .icon-teal {
+            background: linear-gradient(135deg, #50d0c0, #20a090);
+            box-shadow: 0 6px 20px rgba(80, 208, 192, 0.25);
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            padding: 60px 48px 40px;
+            border-top: 1px solid var(--border-color);
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        .footer-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 48px;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .footer-brand .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #508cff, #2860d0);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 900;
+            color: #000;
+        }
+
+        .footer-brand-name {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .footer-desc {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            max-width: 320px;
+            line-height: 1.6;
+        }
+
+        .footer-links-group h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .footer-links-group ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-links-group a {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: color var(--transition);
+        }
+
+        .footer-links-group a:hover { color: var(--text-primary); }
+
+        .footer-bottom {
+            padding-top: 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .footer-copyright {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1100px) {
+            .app-section {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .section-left {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 0 20px; }
+            .nav-links { display: none; }
+            .section { padding: 60px 20px; }
+            .hero-content { padding: 0 20px; }
+            .cards-scroll { gap: 16px; }
+            .app-card { min-width: calc((100% - 16px) / 2.5); max-width: calc((100% - 16px) / 2.5); }
+            .footer { padding: 40px 20px; }
+            .footer-top { flex-direction: column; gap: 32px; }
+        }
+
+        /* ===== Scroll Reveal Animation ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo">
+            <img src="logo.png" alt="CETC" class="cetc-logo">
+            <span>天奥智能</span>
+        </div>
+        <div class="nav-login">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="8" r="4"/>
+                <path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+            </svg>
+            登录/注册
+        </div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">智能驱动未来<br>AI 赋能无限可能</h1>
+            <p class="hero-subtitle">
+                汇聚前沿 AI 智能应用，一站式体验人工智能技术助力工作
+            </p>
+        </div>
+    </section>
+
+    <!-- AI 智能应用 Section -->
+    <div class="section-wrapper">
+    <section class="section" id="ai-apps">
+        <div class="app-section">
+            <!-- Left: Overview -->
+            <div class="section-left reveal">
+                <div class="section-tag">AI INTELLIGENT APPS</div>
+                <h2 class="section-title">AI 智能应用</h2>
+                <p class="section-desc">
+                    汇聚了由Vibe-Coding与智能体驱动的AI原生应用，具备感知、决策和进化的能力。覆盖智能交互、资源管理、内容生成、流程重塑等多重场景，以自主进化的数字智能无缝融入现实工作流，持续赋能前沿创新，助力研发中心保持先进技术竞争力。
+                </p>
+            </div>
+
+            <!-- Right: App Cards Row -->
+            <div class="cards-row-wrapper reveal">
+                <div class="scroll-nav">
+                    <button class="scroll-nav-btn" onclick="scrollCards('ai-apps-cards', -1)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button class="scroll-nav-btn" onclick="scrollCards('ai-apps-cards', 1)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+                <div class="cards-scroll" id="ai-apps-cards">
+                <!-- Card 1: 数据中心资源管理平台 -->
+                <div class="app-card" onclick="window.open('http://192.168.100.245/resource-management','_blank')">
+                    <div class="app-card-visual">
+                        <img src="res-mgmt.png" alt="数据中心资源管理系统" style="width:100%;height:100%;object-fit:cover;">
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">资源管理</div>
+                        <div class="app-card-title">数据中心资源管理系统</div>
+                        <div class="app-card-desc">集中注册和管理数据中心物理设备和虚拟设备，实时监控与可视化展示算力、存储资源，引入AI分析各类资源运行状况和潜在问题</div>
+                    </div>
+                    <div class="app-card-footer">
+                        进入应用 <span class="arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: 通讯稿生成智能体 -->
+                <div class="app-card" onclick="window.open('http://192.168.100.245/press-release','_blank')">
+                    <div class="app-card-visual">
+                        <img src="press-release.png" alt="通讯稿生成智能体" style="width:100%;height:100%;object-fit:cover;">
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">内容生成</div>
+                        <div class="app-card-title">通讯稿生成智能体</div>
+                        <div class="app-card-desc">基于大语言模型的通讯稿自动生成工具，快速产出高质量的新闻通稿与宣传文案</div>
+                    </div>
+                    <div class="app-card-footer">
+                        进入应用 <span class="arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Placeholder for future app -->
+                <div class="app-card" onclick="window.open('#','_blank')" style="opacity: 0.5; border-style: dashed;">
+                    <div class="app-card-visual visual-competition">
+                        <div class="card-icon-wrapper icon-purple">🔧</div>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">即将上线</div>
+                        <div class="app-card-title">更多应用规划中</div>
+                        <div class="app-card-desc">我们将持续推出更多 AI 智能应用，敬请期待</div>
+                    </div>
+                    <div class="app-card-footer" style="opacity: 0.5;">
+                        敬请期待 <span class="arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Placeholder for future app -->
+                <div class="app-card" onclick="window.open('#','_blank')" style="opacity: 0.5; border-style: dashed;">
+                    <div class="app-card-visual visual-article">
+                        <div class="card-icon-wrapper icon-teal">🚀</div>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">即将上线</div>
+                        <div class="app-card-title">更多应用规划中</div>
+                        <div class="app-card-desc">我们将持续推出更多 AI 智能应用，敬请期待</div>
+                    </div>
+                    <div class="app-card-footer" style="opacity: 0.5;">
+                        敬请期待 <span class="arrow">→</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="custom-scrollbar" data-target="ai-apps-cards">
+                <div class="custom-scrollbar-thumb"></div>
+            </div>
+        </div>
+    </section>
+    <section class="section" id="ai-competition">
+        <div class="app-section">
+            <!-- Left: Overview -->
+            <div class="section-left reveal">
+                <div class="section-tag">AI COMPETITION</div>
+                <h2 class="section-title">码上智能参赛作品</h2>
+                <p class="section-desc">
+                    鼓励团队主动学习AI技能、探索高效开发工具、沉淀内网私有化部署能力，将AI技术转化为研发效能提升
+                </p>
+            </div>
+
+            <!-- Right: Competition Cards Row -->
+            <div class="cards-row-wrapper reveal">
+                <div class="scroll-nav">
+                    <button class="scroll-nav-btn" onclick="scrollCards('ai-competition-cards', -1)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    </button>
+                    <button class="scroll-nav-btn" onclick="scrollCards('ai-competition-cards', 1)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </button>
+                </div>
+                <div class="cards-scroll" id="ai-competition-cards">
+                <!-- Competition Card 1 -->
+                <div class="app-card" style="opacity: 0.5; border-style: dashed;">
+                    <div class="app-card-visual visual-competition">
+                        <div class="card-icon-wrapper icon-purple">🔧</div>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">即将上线</div>
+                        <div class="app-card-title">更多作品规划中</div>
+                        <div class="app-card-desc">我们将持续推出更多参赛作品，敬请期待</div>
+                    </div>
+                    <div class="app-card-footer" style="opacity: 0.5;">
+                        敬请期待 <span class="arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- Competition Card 2 -->
+                <div class="app-card" style="opacity: 0.5; border-style: dashed;">
+                    <div class="app-card-visual visual-article">
+                        <div class="card-icon-wrapper icon-blue">🚀</div>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">即将上线</div>
+                        <div class="app-card-title">更多作品规划中</div>
+                        <div class="app-card-desc">我们将持续推出更多参赛作品，敬请期待</div>
+                    </div>
+                    <div class="app-card-footer" style="opacity: 0.5;">
+                        敬请期待 <span class="arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- Competition Card 3 -->
+                <div class="app-card" style="opacity: 0.5; border-style: dashed;">
+                    <div class="app-card-visual visual-datacenter">
+                        <div class="card-icon-wrapper icon-teal">🤖</div>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">即将上线</div>
+                        <div class="app-card-title">更多作品规划中</div>
+                        <div class="app-card-desc">我们将持续推出更多参赛作品，敬请期待</div>
+                    </div>
+                    <div class="app-card-footer" style="opacity: 0.5;">
+                        敬请期待 <span class="arrow">→</span>
+                    </div>
+                </div>
+
+                <!-- Competition Card 4 -->
+                <div class="app-card" style="opacity: 0.5; border-style: dashed;">
+                    <div class="app-card-visual visual-competition">
+                        <div class="card-icon-wrapper icon-orange">📊</div>
+                    </div>
+                    <div class="app-card-body">
+                        <div class="app-card-tag">即将上线</div>
+                        <div class="app-card-title">更多作品规划中</div>
+                        <div class="app-card-desc">我们将持续推出更多参赛作品，敬请期待</div>
+                    </div>
+                    <div class="app-card-footer" style="opacity: 0.5;">
+                        敬请期待 <span class="arrow">→</span>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <div class="custom-scrollbar" data-target="ai-competition-cards">
+                <div class="custom-scrollbar-thumb"></div>
+            </div>
+        </div>
+    </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-top">
+            <div>
+                <div class="footer-brand">
+                    <div class="logo-icon">AI</div>
+                    <span class="footer-brand-name">天奥智能</span>
+                </div>
+                <p class="footer-desc">
+                    汇聚 AI 智能应用与大赛作品，一站式体验人工智能的技术魅力
+                </p>
+            </div>
+            <div class="footer-links-group">
+                <h4>应用</h4>
+                <ul>
+                    <li><a href="#ai-apps">AI 智能应用</a></li>
+                    <li><a href="#ai-competition">AI 大赛作品</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-group">
+                <h4>关于</h4>
+                <ul>
+                    <li><a href="#">技术文档</a></li>
+                    <li><a href="#">联系我们</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-copyright">© 2026 天奥智能. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // Scroll cards left/right with easing animation
+        function scrollCards(containerId, direction) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const cardWidth = container.querySelector('.app-card').offsetWidth + 20;
+            const target = container.scrollLeft + direction * cardWidth;
+            animateScroll(container, container.scrollLeft, target, 400);
+        }
+
+        function animateScroll(el, from, to, duration) {
+            const start = performance.now();
+            function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+            function step(now) {
+                const elapsed = now - start;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = easeOutCubic(progress);
+                el.scrollLeft = from + (to - from) * eased;
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // Scroll reveal animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Custom scrollbar sync
+        function initCustomScrollbar() {
+            document.querySelectorAll('.custom-scrollbar').forEach(bar => {
+                const targetId = bar.getAttribute('data-target');
+                const scrollContainer = document.getElementById(targetId);
+                const thumb = bar.querySelector('.custom-scrollbar-thumb');
+
+                if (!scrollContainer || !thumb) return;
+
+                function updateThumb() {
+                    const scrollRatio = scrollContainer.scrollWidth / scrollContainer.clientWidth;
+                    if (scrollRatio <= 1) {
+                        bar.style.display = 'none';
+                        return;
+                    }
+                    bar.style.display = 'block';
+                    const thumbWidth = (scrollContainer.clientWidth / scrollContainer.scrollWidth) * 100;
+                    const thumbLeft = (scrollContainer.scrollLeft / scrollContainer.scrollWidth) * 100;
+                    thumb.style.width = thumbWidth + '%';
+                    thumb.style.left = thumbLeft + '%';
+                }
+
+                // Sync on scroll
+                scrollContainer.addEventListener('scroll', updateThumb);
+
+                // Mouse wheel on scrollbar area scrolls the cards
+                bar.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    scrollContainer.scrollLeft += e.deltaY;
+                }, { passive: false });
+
+                // Drag thumb to scroll
+                let isDragging = false;
+                let startX = 0;
+                let startScrollLeft = 0;
+
+                thumb.addEventListener('mousedown', (e) => {
+                    isDragging = true;
+                    startX = e.clientX;
+                    startScrollLeft = scrollContainer.scrollLeft;
+                    document.body.style.userSelect = 'none';
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    const dx = e.clientX - startX;
+                    const scrollRange = scrollContainer.scrollWidth - scrollContainer.clientWidth;
+                    const barWidth = bar.clientWidth;
+                    const thumbWidth = thumb.clientWidth;
+                    const trackWidth = barWidth - thumbWidth;
+                    const scrollDelta = (dx / trackWidth) * scrollRange;
+                    scrollContainer.scrollLeft = startScrollLeft + scrollDelta;
+                });
+
+                document.addEventListener('mouseup', () => {
+                    if (isDragging) {
+                        isDragging = false;
+                        document.body.style.userSelect = '';
+                    }
+                });
+
+                // Click on track to jump
+                bar.addEventListener('click', (e) => {
+                    if (e.target === thumb) return;
+                    const rect = bar.getBoundingClientRect();
+                    const clickX = e.clientX - rect.left;
+                    const ratio = clickX / rect.width;
+                    scrollContainer.scrollLeft = ratio * (scrollContainer.scrollWidth - scrollContainer.clientWidth);
+                });
+
+                // Initial
+                updateThumb();
+                window.addEventListener('resize', updateThumb);
+            });
+        }
+
+        initCustomScrollbar();
+    </script>
+
+</body>
+</html>
