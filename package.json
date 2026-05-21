@@ -1,0 +1,17 @@
+{
+  "name": "cb-portal",
+  "version": "1.0.0",
+  "description": "天奥智能门户",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cookie-parser": "^1.4.6",
+    "bcryptjs": "^2.4.3",
+    "uuid": "^9.0.0",
+    "multer": "^1.4.5-lts.1"
+  }
+}

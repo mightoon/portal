@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>天奥智能</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --accent: #76B900;
+            --accent-dark: #5a8f00;
+            --bg-primary: #000000;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --bg-card-hover: #222222;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #777777;
+            --border-color: #2a2a2a;
+            --radius: 12px;
+            --transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --blue: #508cff;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+
+        /* ===== Navigation ===== */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            height: 64px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 48px; background: #ffffff;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+        }
+        .navbar.scrolled { box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08); }
+
+        .nav-logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 22px; font-weight: 300; letter-spacing: -0.5px; color: #1a1a1a;
+        }
+        .nav-logo .cetc-logo { height: 36px; width: auto; object-fit: contain; }
+
+        .nav-right { display: flex; align-items: center; gap: 16px; }
+
+        .nav-login {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 17px; font-weight: 300; color: #1a1a1a;
+            cursor: pointer; transition: color var(--transition);
+        }
+        .nav-login:hover { color: var(--blue); }
+        .nav-login svg { width: 20px; height: 20px; }
+
+        /* User dropdown */
+        .nav-user-wrapper { position: relative; }
+        .nav-user-trigger {
+            display: flex; align-items: center; gap: 8px;
+            cursor: pointer; padding: 6px 10px; border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .nav-user-trigger:hover { background: #f0f0f0; }
+        .nav-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: linear-gradient(135deg, #508cff, #2860d0);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
+        }
+        .nav-username { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+        .nav-dropdown-arrow {
+            width: 16px; height: 16px; transition: transform 0.2s; color: #999;
+        }
+        .nav-user-wrapper.open .nav-dropdown-arrow { transform: rotate(180deg); }
+
+        .nav-dropdown {
+            position: absolute; top: calc(100% + 6px); right: 0;
+            background: #fff; border-radius: 10px; min-width: 160px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12); border: 1px solid #eee;
+            opacity: 0; visibility: hidden; transform: translateY(-6px);
+            transition: all 0.2s; z-index: 100; overflow: hidden;
+        }
+        .nav-user-wrapper.open .nav-dropdown {
+            opacity: 1; visibility: visible; transform: translateY(0);
+        }
+        .nav-dropdown-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 18px; font-size: 14px; font-weight: 500;
+            color: #333; cursor: pointer; transition: background 0.15s;
+        }
+        .nav-dropdown-item:hover { background: #f5f5f5; }
+        .nav-dropdown-item.danger { color: #d04040; }
+        .nav-dropdown-item.danger:hover { background: #fff5f5; }
+        .nav-dropdown-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+        .nav-dropdown-divider { height: 1px; background: #eee; margin: 4px 0; }
+
+        /* ===== Edit Mode Banner ===== */
+        .edit-banner {
+            position: fixed; top: 64px; left: 0; right: 0; z-index: 999;
+            background: linear-gradient(90deg, #508cff 0%, #2860d0 100%);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            gap: 16px; padding: 10px 24px; font-size: 14px; font-weight: 600;
+            transform: translateY(-100%); transition: transform 0.3s;
+        }
+        .edit-banner.active { transform: translateY(0); }
+        .edit-banner-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: #ffd600;
+            animation: edit-pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes edit-pulse {
+            0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+        }
+        .edit-exit-btn {
+            background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+            color: #fff; padding: 6px 18px; border-radius: 6px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .edit-exit-btn:hover { background: rgba(255,255,255,0.35); }
+
+        /* ===== Hero Banner ===== */
+        .hero-banner {
+            position: relative; width: 100%; min-height: 57vh;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; margin-top: 64px;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: url('images/banner_background.jpg') center center / cover no-repeat;
+        }
+        .hero-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.0) 40%, rgba(0,0,0,0.3) 80%, rgba(0,0,0,0.6) 100%);
+        }
+        .hero-content { position: relative; z-index: 2; text-align: center; max-width: 900px; padding: 0 40px; }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 20px; background: rgba(80, 140, 255, 0.15);
+            border: 1px solid rgba(80, 140, 255, 0.3); border-radius: 100px;
+            font-size: 13px; font-weight: 600; color: #508cff;
+            letter-spacing: 1px; text-transform: uppercase; margin-bottom: 28px;
+        }
+        .hero-tag .dot {
+            width: 6px; height: 6px; background: #508cff; border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.5); }
+        }
+        .hero-title {
+            font-size: clamp(30px, 4.5vw, 52px); font-weight: 800;
+            line-height: 1.08; letter-spacing: -2px; margin-bottom: 24px;
+            background: linear-gradient(180deg, #ffffff 0%, #e0e0e0 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: clamp(18px, 2.4vw, 24px); color: var(--text-secondary);
+            font-weight: 400; line-height: 1.6; max-width: 640px; margin: 0 auto 40px;
+        }
+
+        /* ===== Section Common ===== */
+        .section { padding: 80px 48px; max-width: 1440px; margin: 0 auto; }
+        .section-wrapper { background: #ffffff; }
+        .section-wrapper .section + .section { padding-top: 40px; }
+
+        /* ===== App Section Layout ===== */
+        .app-section {
+            display: grid; grid-template-columns: 380px 1fr;
+            gap: 60px; align-items: start; position: relative;
+        }
+        .section-left { position: sticky; top: 100px; align-self: start; }
+        .section-tag {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 18px; font-weight: 400; color: #508cff;
+            letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;
+        }
+        .section-title { font-size: 40px; font-weight: 400; line-height: 1.15; letter-spacing: -1px; margin-bottom: 20px; color: #1a1a1a; }
+        .section-desc { font-size: 16px; color: #555; line-height: 1.7; margin-bottom: 28px; max-width: 340px; }
+
+        /* ===== Cards Row ===== */
+        .cards-row-wrapper { position: relative; }
+        .cards-scroll {
+            display: flex; gap: 20px; overflow-x: hidden;
+            padding: 16px; margin: -16px;
+        }
+        .scroll-nav { display: flex; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+        .scroll-nav-btn {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 1.5px solid #d0d0d0; background: #fff; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all var(--transition); color: #555;
+        }
+        .scroll-nav-btn:hover { border-color: #508cff; color: #508cff; box-shadow: 0 2px 8px rgba(80, 140, 255, 0.15); }
+        .scroll-nav-btn svg { width: 18px; height: 18px; }
+
+        /* Scrollbar */
+        .custom-scrollbar {
+            grid-column: 1 / -1; width: 100%; height: 4px;
+            background: #d0d0d0; border-radius: 2px; margin-top: 20px;
+            position: relative; cursor: pointer;
+        }
+        .custom-scrollbar-thumb {
+            height: 100%; background: #508cff; border-radius: 2px;
+            position: absolute; top: 0; left: 0; transition: background 0.2s;
+        }
+        .custom-scrollbar-thumb:hover { background: #3a70d0; }
+
+        /* ===== App Card ===== */
+        .app-card {
+            min-width: calc((100% - 40px) / 2.5); max-width: calc((100% - 40px) / 2.5);
+            flex-shrink: 0; background: #fff; border: 1px solid #e0e0e0;
+            border-radius: 0; overflow: hidden; cursor: pointer;
+            transition: box-shadow var(--transition), border-color var(--transition);
+            display: flex; flex-direction: column; position: relative;
+        }
+        .app-card:hover {
+            border-color: rgba(80, 140, 255, 0.4);
+            box-shadow: 0 0 50px 0 rgba(0,0,0,0.18), 0 0 96px 0 rgba(80,140,255,0.08);
+        }
+
+        /* Edit mode card style */
+        .app-card.edit-mode { cursor: grab; }
+        .app-card.edit-mode:active { cursor: grabbing; }
+        .app-card.edit-mode.dragging { opacity: 0.4; transform: scale(0.95); }
+        .app-card.edit-mode.drag-over-left { border-left: 3px solid #508cff; }
+        .app-card.edit-mode.drag-over-right { border-right: 3px solid #508cff; }
+
+        /* Edit overlay on card */
+        .card-edit-overlay {
+            position: absolute; top: 8px; right: 8px; z-index: 10;
+            display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s;
+        }
+        .app-card.edit-mode:hover .card-edit-overlay { opacity: 1; }
+        .card-edit-btn, .card-delete-btn {
+            padding: 5px 10px; border-radius: 5px; border: none;
+            font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+        }
+        .card-edit-btn { background: #508cff; color: #fff; }
+        .card-edit-btn:hover { background: #3a70d0; }
+        .card-delete-btn { background: #e04040; color: #fff; }
+        .card-delete-btn:hover { background: #c03030; }
+
+        .app-card-visual {
+            width: 100%; height: 220px; position: relative; overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #0d1a0a 0%, #0a1a1a 50%, #1a0d0a 100%);
+        }
+        .app-card-visual img { width: 100%; height: 100%; object-fit: cover; }
+        .app-card-visual .card-placeholder-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            background: linear-gradient(135deg, #508cff, #2860d0);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; box-shadow: 0 6px 20px rgba(80, 140, 255, 0.25);
+        }
+        .app-card-body { padding: 28px 24px 34px; flex: 1; display: flex; flex-direction: column; }
+        .app-card-tag {
+            font-size: 13px; font-weight: 700; color: #508cff;
+            letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;
+        }
+        .app-card-title {
+            font-size: 18px; font-weight: 700; margin-bottom: 8px;
+            line-height: 1.3; color: #1a1a1a; transition: color var(--transition);
+        }
+        .app-card:hover .app-card-title { color: #508cff; }
+        .app-card-desc { font-size: 13px; color: #666; line-height: 1.6; flex: 1; }
+        .app-card-footer {
+            padding: 0 24px 20px; display: flex; align-items: center; gap: 6px;
+            font-size: 14px; font-weight: 600; color: #508cff;
+            opacity: 0; transform: translateX(-8px); transition: all var(--transition);
+        }
+        .app-card:hover .app-card-footer { opacity: 1; transform: translateX(0); }
+        .app-card-footer .arrow { transition: transform var(--transition); }
+        .app-card:hover .app-card-footer .arrow { transform: translateX(4px); }
+
+        /* ===== Add Card (+) ===== */
+        .add-card {
+            min-width: calc((100% - 40px) / 2.5); max-width: calc((100% - 40px) / 2.5);
+            flex-shrink: 0; background: #fafafa; border: 2px dashed #ccc;
+            border-radius: 0; overflow: hidden; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 420px; transition: all 0.2s; position: relative;
+        }
+        .add-card:hover { border-color: #508cff; background: #f0f5ff; }
+        .add-card-inner { text-align: center; color: #999; }
+        .add-card-icon {
+            width: 56px; height: 56px; border-radius: 50%;
+            border: 2px solid #ccc; display: flex; align-items: center; justify-content: center;
+            font-size: 28px; margin: 0 auto 12px; transition: all 0.2s;
+        }
+        .add-card:hover .add-card-icon { border-color: #508cff; color: #508cff; }
+        .add-card-text { font-size: 14px; font-weight: 500; }
+
+        /* ===== Inline New Card ===== */
+        .new-card-form {
+            min-width: calc((100% - 40px) / 2.5); max-width: calc((100% - 40px) / 2.5);
+            flex-shrink: 0; background: #fff; border: 2px solid #508cff;
+            border-radius: 0; overflow: hidden; display: flex; flex-direction: column;
+        }
+        .new-card-form .app-card-visual {
+            background: #f5f5f5; position: relative; cursor: pointer;
+        }
+        .new-card-form .app-card-visual:hover { background: #eee; }
+        .new-card-upload-hint {
+            text-align: center; color: #999; font-size: 13px;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+        }
+        .new-card-upload-hint svg { width: 32px; height: 32px; color: #bbb; }
+        .new-card-form .app-card-body { padding: 16px 20px 20px; gap: 8px; }
+        .new-card-form input, .new-card-form textarea {
+            width: 100%; padding: 7px 10px; border: 1px solid #ddd; border-radius: 5px;
+            font-size: 13px; color: #333; outline: none; transition: border-color 0.2s;
+            font-family: inherit; resize: none;
+        }
+        .new-card-form input:focus, .new-card-form textarea:focus { border-color: #508cff; }
+        .new-card-form .tag-input { font-size: 11px; font-weight: 700; color: #508cff; }
+        .new-card-form .title-input { font-size: 15px; font-weight: 700; }
+        .new-card-form .desc-input { height: 50px; }
+        .new-card-form .url-input { font-size: 12px; color: #888; }
+        .new-card-form input::placeholder, .new-card-form textarea::placeholder { color: #bbb; }
+        .new-card-actions {
+            padding: 0 20px 16px; display: flex; gap: 8px;
+        }
+        .new-card-actions button {
+            flex: 1; padding: 8px; border: none; border-radius: 5px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+        }
+        .new-card-confirm { background: #508cff; color: #fff; }
+        .new-card-confirm:hover { background: #3a70d0; }
+        .new-card-cancel { background: #eee; color: #666; }
+        .new-card-cancel:hover { background: #ddd; }
+        .new-card-img-preview { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+
+        /* ===== Modal (Auth + Card Edit) ===== */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0, 0, 0, 0.5); display: flex;
+            align-items: center; justify-content: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s, visibility 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal {
+            background: #fff; border-radius: 16px; width: 460px; max-width: 90vw;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+            transform: translateY(20px) scale(0.97); transition: transform 0.3s;
+            overflow: hidden; position: relative; max-height: 90vh; overflow-y: auto;
+        }
+        .modal-overlay.active .modal { transform: translateY(0) scale(1); }
+        .modal-header { padding: 28px 32px 0; text-align: center; }
+        .modal-header h2 { font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 6px; }
+        .modal-header p { font-size: 14px; color: #888; }
+        .modal-body { padding: 24px 32px 32px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #444; margin-bottom: 6px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 11px 14px; border: 1.5px solid #ddd; border-radius: 8px;
+            font-size: 14px; color: #1a1a1a; background: #fafafa; outline: none;
+            transition: border-color 0.2s, background 0.2s; font-family: inherit; resize: none;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: #508cff; background: #fff; }
+        .form-error { font-size: 12px; color: #e04040; margin-top: 4px; min-height: 16px; }
+        .modal-btn {
+            width: 100%; padding: 13px; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: 700; cursor: pointer; transition: all 0.2s; margin-top: 4px;
+        }
+        .modal-btn-primary {
+            background: linear-gradient(135deg, #508cff, #2860d0); color: #fff;
+        }
+        .modal-btn-primary:hover { box-shadow: 0 6px 20px rgba(80, 140, 255, 0.35); transform: translateY(-1px); }
+        .modal-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+        .modal-switch { text-align: center; margin-top: 18px; font-size: 13px; color: #888; }
+        .modal-switch a { color: #508cff; font-weight: 600; cursor: pointer; }
+        .modal-switch a:hover { color: #2860d0; }
+        .modal-close {
+            position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+            border: none; background: #f0f0f0; border-radius: 50%; font-size: 16px;
+            color: #666; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; transition: background 0.2s; z-index: 5;
+        }
+        .modal-close:hover { background: #e0e0e0; }
+
+        /* Card edit modal - image upload */
+        .image-upload-area {
+            width: 100%; height: 160px; border: 2px dashed #ddd; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: border-color 0.2s; overflow: hidden;
+            position: relative; background: #fafafa;
+        }
+        .image-upload-area:hover { border-color: #508cff; }
+        .image-upload-area img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .image-upload-placeholder {
+            text-align: center; color: #bbb;
+        }
+        .image-upload-placeholder svg { width: 36px; height: 36px; margin-bottom: 6px; }
+        .image-upload-placeholder span { font-size: 13px; }
+
+        /* Confirm dialog */
+        .confirm-body { text-align: center; padding: 20px 0; }
+        .confirm-body p { font-size: 16px; color: #333; margin-bottom: 24px; }
+        .confirm-actions { display: flex; gap: 12px; }
+        .confirm-actions button {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+        }
+        .confirm-cancel { background: #eee; color: #666; }
+        .confirm-cancel:hover { background: #ddd; }
+        .confirm-danger { background: #e04040; color: #fff; }
+        .confirm-danger:hover { background: #c03030; }
+
+        /* ===== Footer ===== */
+        .footer {
+            padding: 60px 48px 40px; border-top: 1px solid var(--border-color);
+            max-width: 1440px; margin: 0 auto;
+        }
+        .footer-top { display: flex; justify-content: space-between; align-items: start; margin-bottom: 48px; }
+        .footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .footer-brand .logo-icon {
+            width: 48px; height: 48px; background: linear-gradient(135deg, #508cff, #2860d0);
+            border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: 900; color: #000;
+        }
+        .footer-brand-name { font-size: 32px; font-weight: 700; }
+        .footer-desc { font-size: 20px; font-weight: 500; color: var(--text-muted); max-width: 560px; line-height: 1.6; }
+        .footer-links-group h4 { font-size: 22px; font-weight: 700; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px; }
+        .footer-links-group ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .footer-links-group a { font-size: 20px; font-weight: 500; color: var(--text-muted); transition: color var(--transition); }
+        .footer-links-group a:hover { color: var(--text-primary); }
+        .footer-bottom { padding-top: 24px; border-top: 1px solid var(--border-color); display: flex; justify-content: center; align-items: center; }
+        .footer-copyright { font-size: 22.75px; font-weight: 500; color: var(--text-muted); }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1100px) {
+            .app-section { grid-template-columns: 1fr; gap: 40px; }
+            .section-left { position: static; }
+        }
+        @media (max-width: 768px) {
+            .navbar { padding: 0 20px; }
+            .section { padding: 60px 20px; }
+            .hero-content { padding: 0 20px; }
+            .cards-scroll { gap: 16px; }
+            .app-card { min-width: calc((100% - 16px) / 2.5); max-width: calc((100% - 16px) / 2.5); }
+            .add-card { min-width: calc((100% - 16px) / 2.5); max-width: calc((100% - 16px) / 2.5); }
+            .new-card-form { min-width: calc((100% - 16px) / 2.5); max-width: calc((100% - 16px) / 2.5); }
+            .footer { padding: 40px 20px; }
+            .footer-top { flex-direction: column; gap: 32px; }
+        }
+
+        /* ===== Scroll Reveal ===== */
+        .reveal {
+            opacity: 0; transform: translateY(40px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo">
+            <img src="images/logo.png" alt="CETC" class="cetc-logo">
+            <span>天奥智能</span>
+        </div>
+        <div class="nav-right">
+            <div class="nav-login" id="nav-login-btn" onclick="openModal('login')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+                </svg>
+                登录/注册
+            </div>
+            <div class="nav-user-wrapper" id="nav-user-wrapper" style="display:none;">
+                <div class="nav-user-trigger" onclick="toggleDropdown()">
+                    <div class="nav-avatar" id="nav-avatar"></div>
+                    <span class="nav-username" id="nav-username"></span>
+                    <svg class="nav-dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                </div>
+                <div class="nav-dropdown" id="nav-dropdown">
+                    <div class="nav-dropdown-item" id="dropdown-edit-btn" onclick="enterEditMode()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        编辑模式
+                    </div>
+                    <div class="nav-dropdown-divider"></div>
+                    <div class="nav-dropdown-item danger" onclick="logout()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        退出登录
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Edit Mode Banner -->
+    <div class="edit-banner" id="edit-banner">
+        <div class="edit-banner-dot"></div>
+        <span>编辑模式</span>
+        <button class="edit-exit-btn" onclick="exitEditMode()">退出编辑</button>
+    </div>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1 class="hero-title">智能驱动未来<br>AI 赋能无限可能</h1>
+            <p class="hero-subtitle">汇聚前沿 AI 智能应用，一站式体验人工智能技术助力工作</p>
+        </div>
+    </section>
+
+    <!-- Main Content (dynamically rendered) -->
+    <div class="section-wrapper" id="main-content"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-top">
+            <div>
+                <div class="footer-brand">
+                    <div class="logo-icon">AI</div>
+                    <span class="footer-brand-name">天奥智能</span>
+                </div>
+                <p class="footer-desc">汇聚 AI 智能应用与大赛作品，一站式体验人工智能的技术魅力</p>
+            </div>
+            <div class="footer-links-group">
+                <h4>应用</h4>
+                <ul>
+                    <li><a href="#ai-apps">AI 智能应用</a></li>
+                    <li><a href="#ai-competition">AI 大赛作品</a></li>
+                </ul>
+            </div>
+            <div class="footer-links-group">
+                <h4>关于</h4>
+                <ul>
+                    <li><a href="#">技术文档</a></li>
+                    <li><a href="#">联系我们</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="footer-copyright">© 2026 天奥智能. All rights reserved.</div>
+        </div>
+    </footer>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h2 id="modal-title">登录</h2>
+                <p id="modal-subtitle">欢迎回来，请登录您的账户</p>
+            </div>
+            <div class="modal-body">
+                <form id="auth-form" onsubmit="handleAuth(event)">
+                    <div class="form-group" id="field-username">
+                        <label for="input-username">用户名</label>
+                        <input type="text" id="input-username" placeholder="请输入用户名" autocomplete="username">
+                        <div class="form-error" id="error-username"></div>
+                    </div>
+                    <div class="form-group" id="field-email" style="display:none;">
+                        <label for="input-email">邮箱</label>
+                        <input type="email" id="input-email" placeholder="请输入邮箱" autocomplete="email">
+                        <div class="form-error" id="error-email"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="input-password">密码</label>
+                        <input type="password" id="input-password" placeholder="请输入密码" autocomplete="current-password">
+                        <div class="form-error" id="error-password"></div>
+                    </div>
+                    <div class="form-error" id="error-general" style="margin-bottom:8px;"></div>
+                    <button type="submit" class="modal-btn modal-btn-primary" id="auth-submit-btn">登录</button>
+                </form>
+                <div class="modal-switch" id="modal-switch">
+                    还没有账号？<a onclick="switchMode('register')">立即注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Edit Modal -->
+    <div class="modal-overlay" id="card-edit-modal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeCardEditModal()">&times;</button>
+            <div class="modal-header">
+                <h2 id="card-edit-title">编辑卡片</h2>
+                <p>修改卡片内容和跳转链接</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>图片</label>
+                    <div class="image-upload-area" id="image-upload-area" onclick="document.getElementById('card-image-input').click()">
+                        <img id="card-image-preview" style="display:none;">
+                        <div class="image-upload-placeholder" id="image-upload-placeholder">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            <span>点击上传图片</span>
+                        </div>
+                    </div>
+                    <input type="file" id="card-image-input" accept="image/*" style="display:none;" onchange="previewImage(event)">
+                </div>
+                <div class="form-group">
+                    <label for="card-tag-input">类型</label>
+                    <input type="text" id="card-tag-input" placeholder="如：资源管理、内容生成">
+                </div>
+                <div class="form-group">
+                    <label for="card-title-input">标题</label>
+                    <input type="text" id="card-title-input" placeholder="应用名称">
+                </div>
+                <div class="form-group">
+                    <label for="card-desc-input">摘要</label>
+                    <textarea id="card-desc-input" rows="3" placeholder="简要描述"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="card-url-input">跳转链接</label>
+                    <input type="text" id="card-url-input" placeholder="https://...">
+                </div>
+                <div class="form-error" id="card-edit-error" style="margin-bottom:8px;"></div>
+                <button class="modal-btn modal-btn-primary" onclick="saveCardEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Dialog -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal" style="width:360px;">
+            <div class="modal-body">
+                <div class="confirm-body">
+                    <p id="confirm-message">确定要删除这张卡片吗？</p>
+                    <div class="confirm-actions">
+                        <button class="confirm-cancel" onclick="closeConfirm()">取消</button>
+                        <button class="confirm-danger" id="confirm-ok-btn">删除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // ===================== STATE =====================
+    let currentUser = null;
+    let isEditMode = false;
+    let cardsData = {};
+    let editingSection = null;   // 当前正在编辑的 section
+    let editingCardIndex = null;  // 当前正在编辑的卡片索引 (-1 for new)
+    let editingNewImageFile = null; // 新上传的图片文件
+    let editingNewImagePath = null; // 已上传图片的服务器路径
+    let editingNewImageIsTemp = false; // 上传的图片是否在临时目录
+    let activeNewCardSection = null; // 正在填写的新卡片所属 section
+    let dragState = { section: null, index: null };
+
+    // ===================== AUTH =====================
+    let authMode = 'login';
+
+    function openModal(mode) {
+        authMode = mode;
+        updateAuthModalUI();
+        document.getElementById('auth-modal').classList.add('active');
+        clearAuthErrors();
+        document.getElementById('auth-form').reset();
+    }
+    function closeModal() {
+        document.getElementById('auth-modal').classList.remove('active');
+        clearAuthErrors();
+    }
+    function switchMode(mode) {
+        authMode = mode;
+        updateAuthModalUI();
+        clearAuthErrors();
+        document.getElementById('auth-form').reset();
+    }
+    function updateAuthModalUI() {
+        const isLogin = authMode === 'login';
+        document.getElementById('modal-title').textContent = isLogin ? '登录' : '注册';
+        document.getElementById('modal-subtitle').textContent = isLogin ? '欢迎回来，请登录您的账户' : '创建新账户，开始使用';
+        document.getElementById('auth-submit-btn').textContent = isLogin ? '登录' : '注册';
+        document.getElementById('field-email').style.display = isLogin ? 'none' : 'block';
+        document.getElementById('field-username').style.display = 'block';
+        document.getElementById('input-username').placeholder = isLogin ? '请输入用户名' : '2-20 个字符';
+        document.getElementById('modal-switch').innerHTML = isLogin
+            ? '还没有账号？<a onclick="switchMode(\'register\')">立即注册</a>'
+            : '已有账号？<a onclick="switchMode(\'login\')">去登录</a>';
+    }
+    function clearAuthErrors() {
+        document.querySelectorAll('#auth-modal .form-error').forEach(el => el.textContent = '');
+    }
+    async function handleAuth(e) {
+        e.preventDefault();
+        clearAuthErrors();
+        const username = document.getElementById('input-username').value.trim();
+        const email = document.getElementById('input-email').value.trim();
+        const password = document.getElementById('input-password').value;
+        if (!username) { document.getElementById('error-username').textContent = '请输入用户名'; return; }
+        if (authMode === 'register' && !email) { document.getElementById('error-email').textContent = '请输入邮箱'; return; }
+        if (!password) { document.getElementById('error-password').textContent = '请输入密码'; return; }
+        const btn = document.getElementById('auth-submit-btn');
+        btn.disabled = true; btn.textContent = authMode === 'login' ? '登录中...' : '注册中...';
+        try {
+            const body = authMode === 'login' ? { username, password } : { username, email, password };
+            const res = await fetch(`/api/${authMode}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const data = await res.json();
+            if (!res.ok) { document.getElementById('error-general').textContent = data.error || '操作失败'; return; }
+            currentUser = data.user;
+            updateNavUI();
+            closeModal();
+        } catch { document.getElementById('error-general').textContent = '网络错误'; }
+        finally { btn.disabled = false; btn.textContent = authMode === 'login' ? '登录' : '注册'; }
+    }
+    async function logout() {
+        closeDropdown();
+        await fetch('/api/logout', { method: 'POST' });
+        currentUser = null;
+        if (isEditMode) exitEditMode();
+        updateNavUI();
+    }
+    async function checkLogin() {
+        try {
+            const res = await fetch('/api/user');
+            if (res.ok) { const data = await res.json(); currentUser = data.user; }
+            else currentUser = null;
+        } catch { currentUser = null; }
+        updateNavUI();
+    }
+    function updateNavUI() {
+        const loginBtn = document.getElementById('nav-login-btn');
+        const userWrapper = document.getElementById('nav-user-wrapper');
+        if (currentUser) {
+            loginBtn.style.display = 'none';
+            userWrapper.style.display = 'block';
+            document.getElementById('nav-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            document.getElementById('nav-username').textContent = currentUser.username;
+        } else {
+            loginBtn.style.display = 'flex';
+            userWrapper.style.display = 'none';
+        }
+    }
+    document.getElementById('auth-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeCardEditModal(); closeConfirm(); } });
+
+    // ===================== DROPDOWN =====================
+    function toggleDropdown() {
+        document.getElementById('nav-user-wrapper').classList.toggle('open');
+    }
+    function closeDropdown() {
+        document.getElementById('nav-user-wrapper').classList.remove('open');
+    }
+    document.addEventListener('click', e => {
+        const wrapper = document.getElementById('nav-user-wrapper');
+        if (!wrapper.contains(e.target)) closeDropdown();
+    });
+
+    // ===================== EDIT MODE =====================
+    function enterEditMode() {
+        closeDropdown();
+        if (!currentUser) { openModal('login'); return; }
+        isEditMode = true;
+        document.getElementById('edit-banner').classList.add('active');
+        document.getElementById('dropdown-edit-btn').style.display = 'none';
+        document.querySelector('.hero-banner').style.marginTop = '64px';
+        renderAllSections();
+    }
+    function exitEditMode() {
+        isEditMode = false;
+        activeNewCardSection = null;
+        document.getElementById('edit-banner').classList.remove('active');
+        document.getElementById('dropdown-edit-btn').style.display = 'flex';
+        document.querySelector('.hero-banner').style.marginTop = '64px';
+        renderAllSections();
+    }
+
+    // ===================== CARDS DATA =====================
+    async function loadCards() {
+        try {
+            const res = await fetch('/api/cards');
+            if (res.ok) cardsData = await res.json();
+        } catch { console.error('Failed to load cards'); }
+    }
+
+    async function saveSectionCards(sectionId) {
+        const cards = cardsData[sectionId].cards;
+        try {
+            const res = await fetch(`/api/cards/${sectionId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cards })
+            });
+            if (!res.ok) { const data = await res.json(); alert(data.error || '保存失败'); }
+        } catch { alert('网络错误，保存失败'); }
+    }
+
+    // ===================== RENDER =====================
+    function renderAllSections() {
+        const container = document.getElementById('main-content');
+        container.innerHTML = '';
+        const sectionIds = ['ai-apps', 'ai-competition'];
+        sectionIds.forEach(id => {
+            if (cardsData[id]) container.appendChild(renderSection(id, cardsData[id]));
+        });
+        initCustomScrollbar();
+        initRevealObserver();
+    }
+
+    function renderSection(sectionId, section) {
+        const wrapper = document.createElement('section');
+        wrapper.className = 'section';
+        wrapper.id = sectionId;
+
+        const grid = document.createElement('div');
+        grid.className = 'app-section';
+
+        // Left side
+        const left = document.createElement('div');
+        left.className = 'section-left reveal';
+        left.innerHTML = `
+            <div class="section-tag">${section.tag}</div>
+            <h2 class="section-title">${section.title}</h2>
+            <p class="section-desc">${section.description}</p>
+        `;
+        grid.appendChild(left);
+
+        // Right side
+        const rightWrapper = document.createElement('div');
+        rightWrapper.className = 'cards-row-wrapper reveal';
+
+        // Scroll nav
+        const scrollNav = document.createElement('div');
+        scrollNav.className = 'scroll-nav';
+        scrollNav.innerHTML = `
+            <button class="scroll-nav-btn" onclick="scrollCards('${sectionId}-cards', -1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="scroll-nav-btn" onclick="scrollCards('${sectionId}-cards', 1)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+        `;
+        rightWrapper.appendChild(scrollNav);
+
+        // Cards scroll
+        const cardsScroll = document.createElement('div');
+        cardsScroll.className = 'cards-scroll';
+        cardsScroll.id = `${sectionId}-cards`;
+
+        section.cards.forEach((card, index) => {
+            cardsScroll.appendChild(renderCard(card, sectionId, index));
+        });
+
+        // Add "+" card in edit mode
+        if (isEditMode) {
+            // Check if there's an active new card form
+            if (activeNewCardSection === sectionId) {
+                cardsScroll.appendChild(renderNewCardForm(sectionId));
+            }
+            cardsScroll.appendChild(renderAddCard(sectionId));
+        }
+
+        rightWrapper.appendChild(cardsScroll);
+        grid.appendChild(rightWrapper);
+
+        // Scrollbar
+        const scrollbar = document.createElement('div');
+        scrollbar.className = 'custom-scrollbar';
+        scrollbar.setAttribute('data-target', `${sectionId}-cards`);
+        scrollbar.innerHTML = '<div class="custom-scrollbar-thumb"></div>';
+        grid.appendChild(scrollbar);
+
+        wrapper.appendChild(grid);
+        return wrapper;
+    }
+
+    function renderCard(card, sectionId, index) {
+        const el = document.createElement('div');
+        el.className = 'app-card' + (isEditMode ? ' edit-mode' : '');
+        el.setAttribute('data-section', sectionId);
+        el.setAttribute('data-index', index);
+
+        if (!isEditMode && card.url && card.url !== '#') {
+            el.onclick = () => window.open(card.url, '_blank');
+        }
+
+        // Edit overlay
+        if (isEditMode) {
+            const overlay = document.createElement('div');
+            overlay.className = 'card-edit-overlay';
+            overlay.innerHTML = `
+                <button class="card-edit-btn" onclick="event.stopPropagation(); openCardEditModal('${sectionId}', ${index})">修改</button>
+                <button class="card-delete-btn" onclick="event.stopPropagation(); confirmDeleteCard('${sectionId}', ${index})">删除</button>
+            `;
+            el.appendChild(overlay);
+
+            // Drag events
+            el.draggable = true;
+            el.addEventListener('dragstart', e => onDragStart(e, sectionId, index));
+            el.addEventListener('dragover', e => onDragOver(e, sectionId, index));
+            el.addEventListener('dragleave', e => onDragLeave(e));
+            el.addEventListener('drop', e => onDrop(e, sectionId, index));
+            el.addEventListener('dragend', e => onDragEnd(e));
+        }
+
+        // Visual
+        const visual = document.createElement('div');
+        visual.className = 'app-card-visual';
+        if (card.image) {
+            visual.innerHTML = `<img src="${card.image}" alt="${card.title}">`;
+        } else {
+            visual.innerHTML = '<div class="card-placeholder-icon">🚀</div>';
+        }
+        el.appendChild(visual);
+
+        // Body
+        const body = document.createElement('div');
+        body.className = 'app-card-body';
+        body.innerHTML = `
+            <div class="app-card-tag">${card.tag || ''}</div>
+            <div class="app-card-title">${card.title || ''}</div>
+            <div class="app-card-desc">${card.description || ''}</div>
+        `;
+        el.appendChild(body);
+
+        // Footer
+        const footer = document.createElement('div');
+        footer.className = 'app-card-footer';
+        footer.innerHTML = '进入应用 <span class="arrow">→</span>';
+        el.appendChild(footer);
+
+        return el;
+    }
+
+    function renderAddCard(sectionId) {
+        const el = document.createElement('div');
+        el.className = 'add-card';
+        el.onclick = () => {
+            activeNewCardSection = sectionId;
+            renderAllSections();
+            // Scroll to end
+            setTimeout(() => {
+                const container = document.getElementById(`${sectionId}-cards`);
+                if (container) container.scrollLeft = container.scrollWidth;
+            }, 100);
+        };
+        el.innerHTML = `
+            <div class="add-card-inner">
+                <div class="add-card-icon">+</div>
+                <div class="add-card-text">添加卡片</div>
+            </div>
+        `;
+        return el;
+    }
+
+    function renderNewCardForm(sectionId) {
+        const el = document.createElement('div');
+        el.className = 'new-card-form';
+
+        // Image upload area
+        const visual = document.createElement('div');
+        visual.className = 'app-card-visual';
+        visual.id = `new-card-visual-${sectionId}`;
+        visual.onclick = () => document.getElementById(`new-card-file-${sectionId}`).click();
+        visual.innerHTML = `
+            <div class="new-card-upload-hint" id="new-card-hint-${sectionId}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>点击上传图片</span>
+            </div>
+        `;
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file'; fileInput.accept = 'image/*';
+        fileInput.id = `new-card-file-${sectionId}`;
+        fileInput.style.display = 'none';
+        fileInput.onchange = (e) => previewNewCardImage(e, sectionId);
+        el.appendChild(visual);
+        el.appendChild(fileInput);
+
+        // Body
+        const body = document.createElement('div');
+        body.className = 'app-card-body';
+        body.innerHTML = `
+            <input class="tag-input" placeholder="类型（如：资源管理）" id="new-card-tag-${sectionId}">
+            <input class="title-input" placeholder="标题" id="new-card-title-${sectionId}">
+            <textarea class="desc-input" placeholder="摘要描述" id="new-card-desc-${sectionId}"></textarea>
+            <input class="url-input" placeholder="跳转链接 (https://...)" id="new-card-url-${sectionId}">
+        `;
+        el.appendChild(body);
+
+        // Actions
+        const actions = document.createElement('div');
+        actions.className = 'new-card-actions';
+        actions.innerHTML = `
+            <button class="new-card-cancel" onclick="cancelNewCard('${sectionId}')">取消</button>
+            <button class="new-card-confirm" onclick="confirmNewCard('${sectionId}')">确认</button>
+        `;
+        el.appendChild(actions);
+
+        // Hidden: store uploaded image path
+        el.dataset.newImagePath = '';
+
+        return el;
+    }
+
+    // ===================== NEW CARD IMAGE PREVIEW =====================
+    function previewNewCardImage(e, sectionId) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const visual = document.getElementById(`new-card-visual-${sectionId}`);
+            const hint = document.getElementById(`new-card-hint-${sectionId}`);
+            if (hint) hint.style.display = 'none';
+            // Remove old preview
+            const oldImg = visual.querySelector('.new-card-img-preview');
+            if (oldImg) oldImg.remove();
+            const img = document.createElement('img');
+            img.className = 'new-card-img-preview';
+            img.src = ev.target.result;
+            visual.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // ===================== NEW CARD CONFIRM/CANCEL =====================
+    async function confirmNewCard(sectionId) {
+        const tag = document.getElementById(`new-card-tag-${sectionId}`).value.trim();
+        const title = document.getElementById(`new-card-title-${sectionId}`).value.trim();
+        const desc = document.getElementById(`new-card-desc-${sectionId}`).value.trim();
+        const url = document.getElementById(`new-card-url-${sectionId}`).value.trim();
+        const fileInput = document.getElementById(`new-card-file-${sectionId}`);
+
+        if (!title) { alert('请填写标题'); return; }
+
+        // Upload image if selected (with title for naming)
+        let imagePath = '';
+        if (fileInput.files[0]) {
+            try {
+                const formData = new FormData();
+                formData.append('image', fileInput.files[0]);
+                formData.append('title', title);
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                if (res.ok) { const data = await res.json(); imagePath = data.path; }
+            } catch { /* ignore */ }
+        }
+
+        const newCard = {
+            id: 'card-' + Date.now(),
+            image: imagePath,
+            tag: tag || '未分类',
+            title,
+            description: desc,
+            url: url || '#'
+        };
+
+        cardsData[sectionId].cards.push(newCard);
+        activeNewCardSection = null;
+        await saveSectionCards(sectionId);
+        renderAllSections();
+    }
+
+    function cancelNewCard(sectionId) {
+        activeNewCardSection = null;
+        renderAllSections();
+    }
+
+    // ===================== CARD EDIT MODAL =====================
+    function openCardEditModal(sectionId, index) {
+        editingSection = sectionId;
+        editingCardIndex = index;
+        editingNewImageFile = null;
+        editingNewImagePath = null;
+        editingNewImageIsTemp = false;
+
+        const card = cardsData[sectionId].cards[index];
+        document.getElementById('card-edit-title').textContent = '编辑卡片';
+        document.getElementById('card-tag-input').value = card.tag || '';
+        document.getElementById('card-title-input').value = card.title || '';
+        document.getElementById('card-desc-input').value = card.description || '';
+        document.getElementById('card-url-input').value = card.url || '';
+        document.getElementById('card-edit-error').textContent = '';
+
+        // Image preview
+        const preview = document.getElementById('card-image-preview');
+        const placeholder = document.getElementById('image-upload-placeholder');
+        if (card.image) {
+            preview.src = card.image; preview.style.display = 'block'; placeholder.style.display = 'none';
+        } else {
+            preview.style.display = 'none'; placeholder.style.display = 'block';
+        }
+        document.getElementById('card-image-input').value = '';
+
+        document.getElementById('card-edit-modal').classList.add('active');
+    }
+
+    function closeCardEditModal() {
+        document.getElementById('card-edit-modal').classList.remove('active');
+        editingSection = null; editingCardIndex = null; editingNewImageFile = null; editingNewImagePath = null; editingNewImageIsTemp = false;
+    }
+
+    function previewImage(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        editingNewImageFile = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            const preview = document.getElementById('card-image-preview');
+            const placeholder = document.getElementById('image-upload-placeholder');
+            preview.src = ev.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function saveCardEdit() {
+        if (editingSection === null || editingCardIndex === null) return;
+
+        const tag = document.getElementById('card-tag-input').value.trim();
+        const title = document.getElementById('card-title-input').value.trim();
+        const desc = document.getElementById('card-desc-input').value.trim();
+        const url = document.getElementById('card-url-input').value.trim();
+
+        if (!title) { document.getElementById('card-edit-error').textContent = '标题不能为空'; return; }
+
+        // Upload new image if selected (with title for naming)
+        let imagePath = cardsData[editingSection].cards[editingCardIndex].image;
+        if (editingNewImageFile) {
+            try {
+                const formData = new FormData();
+                formData.append('image', editingNewImageFile);
+                formData.append('title', title);
+                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                if (res.ok) { const data = await res.json(); imagePath = data.path; }
+            } catch { /* keep old image */ }
+        } else if (editingNewImageIsTemp && editingNewImagePath) {
+            // Image was uploaded without title (temp), now rename with title
+            try {
+                const res = await fetch('/api/rename-image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ oldPath: editingNewImagePath, title })
+                });
+                if (res.ok) { const data = await res.json(); imagePath = data.path; }
+            } catch { /* keep temp path */ }
+        }
+
+        // Also rename existing image if title changed and image is named by old title
+        const oldCard = cardsData[editingSection].cards[editingCardIndex];
+        if (!editingNewImageFile && !editingNewImageIsTemp && oldCard.image && oldCard.title !== title) {
+            // Try to rename the existing image file
+            try {
+                const res = await fetch('/api/rename-image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ oldPath: oldCard.image, title })
+                });
+                if (res.ok) { const data = await res.json(); imagePath = data.path; }
+            } catch { /* ignore */ }
+        }
+
+        cardsData[editingSection].cards[editingCardIndex] = {
+            ...oldCard,
+            image: imagePath,
+            tag: tag || '未分类',
+            title,
+            description: desc,
+            url: url || '#'
+        };
+
+        await saveSectionCards(editingSection);
+        closeCardEditModal();
+        renderAllSections();
+    }
+
+    document.getElementById('card-edit-modal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeCardEditModal();
+    });
+
+    // ===================== DELETE CARD =====================
+    let deleteTarget = { section: null, index: null };
+
+    function confirmDeleteCard(sectionId, index) {
+        const card = cardsData[sectionId].cards[index];
+        deleteTarget = { section: sectionId, index };
+        document.getElementById('confirm-message').textContent = `确定删除卡片"${card.title}"吗？`;
+        document.getElementById('confirm-ok-btn').onclick = executeDeleteCard;
+        document.getElementById('confirm-modal').classList.add('active');
+    }
+    function closeConfirm() {
+        document.getElementById('confirm-modal').classList.remove('active');
+        deleteTarget = { section: null, index: null };
+    }
+    async function executeDeleteCard() {
+        if (deleteTarget.section === null) return;
+        cardsData[deleteTarget.section].cards.splice(deleteTarget.index, 1);
+        await saveSectionCards(deleteTarget.section);
+        closeConfirm();
+        renderAllSections();
+    }
+    document.getElementById('confirm-modal').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeConfirm();
+    });
+
+    // ===================== DRAG & DROP =====================
+    function onDragStart(e, sectionId, index) {
+        dragState = { section: sectionId, index };
+        e.target.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', `${sectionId}:${index}`);
+    }
+    function onDragOver(e, sectionId, index) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        // Allow cross-section drag
+        const card = e.currentTarget;
+        card.classList.remove('drag-over-left', 'drag-over-right');
+        const rect = card.getBoundingClientRect();
+        const mid = rect.left + rect.width / 2;
+        if (e.clientX < mid) card.classList.add('drag-over-left');
+        else card.classList.add('drag-over-right');
+    }
+    function onDragLeave(e) {
+        e.currentTarget.classList.remove('drag-over-left', 'drag-over-right');
+    }
+    async function onDrop(e, targetSectionId, targetIndex) {
+        e.preventDefault();
+        e.currentTarget.classList.remove('drag-over-left', 'drag-over-right');
+
+        const fromSectionId = dragState.section;
+        const fromIndex = dragState.index;
+        if (fromSectionId === null || fromIndex === null) return;
+
+        // Determine insert position based on mouse
+        const rect = e.currentTarget.getBoundingClientRect();
+        const mid = rect.left + rect.width / 2;
+        const insertBefore = e.clientX < mid;
+
+        // Remove card from source
+        const [movedCard] = cardsData[fromSectionId].cards.splice(fromIndex, 1);
+
+        // Calculate target index (account for removal affecting indices)
+        let finalIndex;
+        if (fromSectionId === targetSectionId) {
+            // Same section
+            if (fromIndex < targetIndex) {
+                finalIndex = insertBefore ? targetIndex - 1 : targetIndex;
+            } else {
+                finalIndex = insertBefore ? targetIndex : targetIndex + 1;
+            }
+        } else {
+            // Cross section
+            finalIndex = insertBefore ? targetIndex : targetIndex + 1;
+        }
+        finalIndex = Math.max(0, Math.min(finalIndex, cardsData[targetSectionId].cards.length));
+        cardsData[targetSectionId].cards.splice(finalIndex, 0, movedCard);
+
+        // Save both sections
+        const sectionsToSave = new Set([fromSectionId, targetSectionId]);
+        for (const sid of sectionsToSave) {
+            await saveSectionCards(sid);
+        }
+        renderAllSections();
+    }
+    function onDragEnd(e) {
+        e.target.classList.remove('dragging');
+        document.querySelectorAll('.drag-over-left, .drag-over-right').forEach(el => {
+            el.classList.remove('drag-over-left', 'drag-over-right');
+        });
+        dragState = { section: null, index: null };
+    }
+
+    // ===================== SCROLL CARDS =====================
+    function scrollCards(containerId, direction) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        const card = container.querySelector('.app-card, .add-card, .new-card-form');
+        if (!card) return;
+        const cardWidth = card.offsetWidth + 20;
+        const target = container.scrollLeft + direction * cardWidth;
+        animateScroll(container, container.scrollLeft, target, 400);
+    }
+    function animateScroll(el, from, to, duration) {
+        const start = performance.now();
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+        function step(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            el.scrollLeft = from + (to - from) * easeOutCubic(progress);
+            if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    // ===================== CUSTOM SCROLLBAR =====================
+    function initCustomScrollbar() {
+        document.querySelectorAll('.custom-scrollbar').forEach(bar => {
+            const targetId = bar.getAttribute('data-target');
+            const scrollContainer = document.getElementById(targetId);
+            const thumb = bar.querySelector('.custom-scrollbar-thumb');
+            if (!scrollContainer || !thumb) return;
+
+            function updateThumb() {
+                const scrollRatio = scrollContainer.scrollWidth / scrollContainer.clientWidth;
+                if (scrollRatio <= 1) { bar.style.display = 'none'; return; }
+                bar.style.display = 'block';
+                thumb.style.width = (scrollContainer.clientWidth / scrollContainer.scrollWidth * 100) + '%';
+                thumb.style.left = (scrollContainer.scrollLeft / scrollContainer.scrollWidth * 100) + '%';
+            }
+            scrollContainer.addEventListener('scroll', updateThumb);
+            bar.addEventListener('wheel', e => { e.preventDefault(); scrollContainer.scrollLeft += e.deltaY; }, { passive: false });
+
+            let isDragging = false, startX = 0, startScrollLeft = 0;
+            thumb.addEventListener('mousedown', e => {
+                isDragging = true; startX = e.clientX; startScrollLeft = scrollContainer.scrollLeft;
+                document.body.style.userSelect = 'none'; e.preventDefault();
+            });
+            document.addEventListener('mousemove', e => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const scrollRange = scrollContainer.scrollWidth - scrollContainer.clientWidth;
+                const trackWidth = bar.clientWidth - thumb.clientWidth;
+                scrollContainer.scrollLeft = startScrollLeft + (dx / trackWidth) * scrollRange;
+            });
+            document.addEventListener('mouseup', () => { if (isDragging) { isDragging = false; document.body.style.userSelect = ''; } });
+            bar.addEventListener('click', e => {
+                if (e.target === thumb) return;
+                const rect = bar.getBoundingClientRect();
+                const ratio = (e.clientX - rect.left) / rect.width;
+                scrollContainer.scrollLeft = ratio * (scrollContainer.scrollWidth - scrollContainer.clientWidth);
+            });
+            updateThumb();
+            window.addEventListener('resize', updateThumb);
+        });
+    }
+
+    // ===================== SCROLL REVEAL =====================
+    function initRevealObserver() {
+        const els = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        els.forEach(el => observer.observe(el));
+    }
+
+    // ===================== NAVBAR SCROLL =====================
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 50); });
+
+    // ===================== INIT =====================
+    async function init() {
+        await checkLogin();
+        await loadCards();
+        renderAllSections();
+    }
+    init();
+    </script>
+</body>
+</html>

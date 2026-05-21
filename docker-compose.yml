@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  cb-portal:
+    build: .
+    container_name: cb-portal
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      # 持久化数据目录（用户、会话、卡片）
+      - ./data:/app/data
+      # 持久化图片目录
+      - ./images:/app/images
